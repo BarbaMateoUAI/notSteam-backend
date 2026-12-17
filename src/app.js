@@ -3,7 +3,9 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './routes/auth.routes.js';
 import gameRoutes from './routes/game.routes.js';
+import errorHandler from './middlewares/errorHandler.js';
 
 const app = express();
 
@@ -18,9 +20,16 @@ app.get('/', (req, res) => {
   res.json({ message: 'API de notSteam funcionando' });
 });
 
-// Todas las rutas de game.routes.js quedan debajo de /api/games.
+// Cada grupo de rutas queda debajo de su prefijo.
+app.use('/api/auth', authRoutes);
 app.use('/api/games', gameRoutes);
 
-// Más adelante acá se suman las rutas de /api/auth y el manejo de errores.
+// Si ninguna ruta anterior respondió, la URL no existe: 404 en JSON.
+app.use((req, res) => {
+  res.status(404).json({ message: 'Ruta no encontrada' });
+});
+
+// El manejador de errores va siempre al final, después de todas las rutas.
+app.use(errorHandler);
 
 export default app;
