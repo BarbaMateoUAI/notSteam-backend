@@ -3,6 +3,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import gameRoutes from './routes/game.routes.js';
 
 const app = express();
 
@@ -17,6 +18,9 @@ app.get('/', (req, res) => {
   res.json({ message: 'API de notSteam funcionando' });
 });
 
-// Más adelante acá se suman las rutas (/api/auth y /api/games) y el manejo de errores.
+// Todas las rutas de game.routes.js quedan debajo de /api/games.
+app.use('/api/games', gameRoutes);
+
+// Más adelante acá se suman las rutas de /api/auth y el manejo de errores.
 
 export default app;
