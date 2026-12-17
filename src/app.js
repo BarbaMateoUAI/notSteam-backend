@@ -6,6 +6,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes.js';
 import gameRoutes from './routes/game.routes.js';
 import errorHandler from './middlewares/errorHandler.js';
+import connectDB from './config/db.js';
 
 const app = express();
 
@@ -14,6 +15,14 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 
 // Convierte el body de las peticiones que llegan en JSON a un objeto (req.body).
 app.use(express.json());
+
+// Antes de cualquier ruta, nos aseguramos de que la base esté conectada.
+// En local ya se conectó en server.js, así que esto no hace nada nuevo;
+// en Vercel (que no usa server.js) es lo que abre la conexión la primera vez.
+app.use(async (req, res, next) => {
+  await connectDB();
+  next();
+});
 
 // Ruta de prueba para comprobar que la API responde.
 app.get('/', (req, res) => {
